@@ -1,0 +1,112 @@
+# ==========================================
+# PROGRAMA: Gestión de precios de restaurante
+# Autor: Michael Buesaquillo
+# Descripción:
+# Programa que administra un menú utilizando
+# matrices y aplica promociones según reglas
+# específicas.
+# ==========================================
+
+import csv
+
+# MATRIZ DEL MENÚ
+# [Nombre Producto, Categoría, Precio Base]
+
+menu = [
+    ["Hamburguesa Clásica", "Plato Fuerte", 20000],
+    ["Ensalada César", "Entrada", 15000],
+    ["Pizza Pepperoni", "Plato Fuerte", 18000],
+    ["Jugo Natural", "Bebida", 8000],
+    ["Ceviche", "Entrada", 18000],
+    ["Helado de Chocolate", "Postre", 10000]
+]
+
+# VARIABLES DE CONTROL
+categoria_objetivo = "Plato Fuerte"
+descuento_pct = 15
+
+
+# FUNCIÓN PARA CALCULAR PRECIO FINAL
+def calcular_precio_final(precio_base, cantidad, umbral, descuento_pct):
+
+    total = precio_base * cantidad
+
+    if precio_base >= umbral:
+        return round(total * (1 - descuento_pct / 100), 2)
+
+    return round(total, 2)
+
+
+# LISTA PARA GUARDAR RESULTADOS
+resultados = []
+
+
+# ENCABEZADO
+print(f"\n{'Producto':<25} {'Categoría':<15} {'Cant':>5} {'Precio Unit':>12} {'Total':>12} {'Precio Final':>12} {'Aplica Desc':>12}")
+print("-" * 100)
+
+
+# RECORRER MATRIZ
+for nombre, categoria, precio_base in menu:
+
+    # FILTRAR CATEGORÍA
+    if categoria.lower() != categoria_objetivo.lower():
+        continue
+
+    # PEDIR CANTIDAD
+    cantidad = float(input(f"Ingrese cantidad de {nombre}: "))
+
+    # PEDIR UMBRAL
+    umbral = float(input(f"Precio mínimo para aplicar descuento a {nombre}: "))
+
+    # CALCULAR TOTALES
+    total_sin_desc = precio_base * cantidad
+
+    precio_final = calcular_precio_final(
+        precio_base,
+        cantidad,
+        umbral,
+        descuento_pct
+    )
+
+    aplica = "Sí" if precio_final != total_sin_desc else "No"
+
+    # GUARDAR RESULTADOS
+    resultados.append([
+        nombre,
+        categoria,
+        cantidad,
+        precio_base,
+        total_sin_desc,
+        precio_final,
+        aplica
+    ])
+
+    # MOSTRAR RESULTADOS
+    print(f"{nombre:<25} {categoria:<15} {cantidad:>5.0f} "
+          f"${precio_base:>10,.0f} "
+          f"${total_sin_desc:>10,.0f} "
+          f"${precio_final:>10,.0f} "
+          f"{aplica:>12}")
+
+
+# GUARDAR EN CSV
+archivo = "menu_promocion.csv"
+
+with open(archivo, mode="w", newline="", encoding="utf-8") as f:
+
+    writer = csv.writer(f)
+
+    writer.writerow([
+        "Producto",
+        "Categoría",
+        "Cantidad",
+        "Precio Unitario",
+        "Total sin Descuento",
+        "Precio Final",
+        "Aplica Descuento"
+    ])
+
+    writer.writerows(resultados)
+
+print(f"\nArchivo guardado: {archivo}\n")
